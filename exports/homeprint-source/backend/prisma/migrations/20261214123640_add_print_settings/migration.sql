@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE `Document` ADD COLUMN `colour` BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN `copies` INTEGER NOT NULL DEFAULT 1,
+    ADD COLUMN `sides` VARCHAR(10) NOT NULL DEFAULT 'single';

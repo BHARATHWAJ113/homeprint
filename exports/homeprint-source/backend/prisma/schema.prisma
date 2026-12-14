@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @db.VarChar(100)
+  role         Role     @default(USER)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  documents    Document[]
+  printJobs    PrintJob[]
+}
+
+model Document {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  originalName String   @db.VarChar(255)
+  storedName   String   @unique @db.VarChar(64)
+  sizeBytes    Int
+  pageCount    Int
+  copies       Int      @default(1)
+  colour       Boolean  @default(false)
+  sides        String   @default("single") @db.VarChar(10)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  printJobs    PrintJob[]
+
+  @@index([userId])
+}
+
+model PrintJob {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  documentId Int
+  cupsJobId  String?  @unique @db.VarChar(80)
+  status     String   @db.VarChar(12)
+  copies     Int
+  colour     Boolean
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
